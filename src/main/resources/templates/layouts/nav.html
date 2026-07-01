@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- Bootstrap Navigation Code - Hunger Heroes -->
+<th:block xmlns:th="http://www.w3.org/1999/xhtml" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:fragment="header">
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #1976D2;">
+        <div class="container-fluid">
+            <div class="btn-group">
+                <!-- Hunger Heroes Logo/Brand -->
+                <a class="navbar-brand fw-bold" th:href="@{/}" style="color: #FFFFFF;">Hunger Heroes</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavDarkDropdown" aria-controls="navbarNavDarkDropdown" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarHome">
+                    <ul class="navbar-nav">
+                        <li class="nav-item active">
+                            <a class="nav-link" th:href="@{/}">Home</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Donations Dropdown -->
+                <div class="collapse navbar-collapse" id="navbarDonations">
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDonationsMenu" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                Donations
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDonationsMenu">
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations}">Browse All</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/stats}">Statistics</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/leaderboard}">Leaderboard</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/categories}">Categories</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Database/Admin Dropdown -->
+                <div class="collapse navbar-collapse" id="navbarDatabase">
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDatabaseMenu" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                Database
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDatabaseMenu">
+                                <li><a class="dropdown-item" th:href="@{/mvc/person/read}">Person Database</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations}">Donations</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/graph}">Network Graph</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" sec:authorize="hasRole('ROLE_ADMIN')"
+                                     th:href="@{/api/imports/backups}">Backups</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Analytics Dropdown -->
+                <div class="collapse navbar-collapse" id="navbarAnalytics">
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarAnalyticsMenu" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                Analytics
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarAnalyticsMenu">
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/stats}">Donation Stats</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/leaderboard}">Top Donors</a></li>
+                                <li><a class="dropdown-item" th:href="@{/mvc/donations/graph}">Network Graph</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="btn-group">
+                <!-- Search Box -->
+                <div class="px-3" style="height:30px;">
+                    <input id="search" type="search" placeholder="Search donations..." aria-label="Search" 
+                           style="background-color: #1B2721; border: 1px solid #2E7D32; color: #C8E6C9; border-radius: 2px; padding: 2px 8px;">
+                </div>
+                <!-- Login/Logout -->
+                <!-- If the user is not authenticated, display a "Login" link -->
+                <th:block sec:authorize="isAnonymous()">
+                    <div class="px-3">
+                        <a th:href='@{/login}' class="btn btn-outline-light btn-sm">Login</a>
+                    </div>
+                    <div class="px-3">
+                        <a th:href='@{/mvc/person/create}' class="btn btn-success btn-sm">Sign Up</a>
+                    </div>
+                </th:block>
+                <!-- If the user is authenticated, display a dropdown with the user's username and roles, and a "Logout" link -->
+                <th:block sec:authorize="isAuthenticated()">
+                    <div class="dropdown px-3">
+                        <span sec:authentication="name" class="dropdown-toggle" href="#" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false" style="color: #C8E6C9; cursor: pointer;">
+                        </span>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li>
+                                <div class="dropdown-item">
+                                    <p style="margin-bottom:2px"><strong>ROLES:</strong></p>
+                                    <p style="font-size:0.75em;margin:1px" sec:authorize="hasRole('ADMIN')">ADMIN</p>
+                                    <p style="font-size:0.75em;margin:1px" sec:authorize="hasRole('USER')">USER</p>
+                                    <p style="font-size:0.75em;margin:1px" sec:authorize="hasRole('TESTER')">TESTER</p>
+                                </div>
+                            </li>
+                            <li><a class="dropdown-item active" th:href='@{/logout}'>Logout</a></li>
+                        </ul>
+                    </div>
+                </th:block>
+            </div>
+
+            <!-- Navigation bar JavaScript support -->
+            <script>
+                const search = document.getElementById('search');
+
+                function submitted(event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        const searchTerm = search.value;
+                        // Redirect to donations search
+                        window.location.href = '/api/donations?search=' + encodeURIComponent(searchTerm);
+                    }
+                }
+                search.addEventListener('keypress', submitted);
+            </script>
+
+        </div>
+    </nav>
+
+</th:block>
